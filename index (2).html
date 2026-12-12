@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Emerger</title>
+
+  <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
+  <link rel="stylesheet" href="emerger.css">
+  <script src="emerger.js" defer></script>
+</head>
+<body class="intro">
+
+  <!-- Pantalla de inicio: el clic permite que el navegador reproduzca sonido -->
+  <div id="entrada">
+    <div id="entrada-caja">
+      <div id="entrada-arriba">
+        <div id="entrada-titulo">Emerger</div>
+        <div id="entrada-sub">¿En qué estamos confiando?</div>
+      </div>
+      <div id="entrada-abajo">
+        <button id="btn-entrar" type="button">Comenzar el recorrido</button>
+        <button id="btn-entrar-mudo" type="button">Comenzar sin sonido</button>
+        <div id="entrada-nota">Mejor con auriculares</div>
+      </div>
+    </div>
+  </div>
+  <div id="fundido"></div>
+
+  <!-- Al terminar el video -->
+  <div id="fin-video">
+    <button id="btn-continuar" type="button">Continuar el recorrido</button>
+    <button id="btn-terminar" type="button">Terminar el recorrido</button>
+  </div>
+
+  <!-- Pantalla final: aparece cuando la burbuja estalla -->
+  <div id="final">
+    <div id="final-titulo">Emerger</div>
+    <div id="final-frase"></div>
+    <div id="final-creditos"></div>
+    <button id="btn-reiniciar" type="button">Volver a empezar</button>
+  </div>
+
+  <!-- Datos en pantalla: zona, palabra y profundidad -->
+  <div id="hud">
+    <div id="hud-zona">Zona de luz</div>
+    <div id="hud-palabra">incertidumbre</div>
+    <div id="hud-prof">0 m</div>
+  </div>
+
+  <!-- Botones para descender y emerger (sirven en el celular) -->
+  <div id="controles">
+    <button id="btn-bajar" type="button">▼ Descender</button>
+    <button id="btn-subir" type="button">▲ Emerger</button>
+    <button id="btn-sonido" type="button">Sonido: sí</button>
+  </div>
+
+  <div id="ayuda">Arrastrá para mirar · W A S D para moverte · E o ▼ para descender · Q o ▲ para emerger</div>
+
+  <a-scene cursor="rayOrigin: mouse" raycaster="objects: .clickable"
+           fog="type: exponential; color: #2aa9bd; density: 0.022" depth-fog
+           loading-screen="backgroundColor: #010609; dotsColor: #9ff0fa"
+           renderer="antialias: true"
+           gltf-model="dracoDecoderPath: https://www.gstatic.com/draco/versioned/decoders/1.5.6/">
+
+    <!-- Cámara. Al inicio mira la pantalla de inicio (lejos del recorrido); al comenzar baja al fondo. -->
+    <a-entity id="cam" camera look-controls="enabled: false" wasd-controls="fly: true; acceleration: 35; enabled: false"
+              dive-controls position="500 -30 0"></a-entity>
+
+    <!-- Luces (la profundidad las va apagando) -->
+    <a-entity id="luz-amb" light="type: ambient; color: #9fd8e0; intensity: 1"></a-entity>
+    <a-entity id="luz-dir" light="type: directional; color: #ffffff; intensity: 0.7" position="0 10 2"></a-entity>
+
+    <!-- ================= PANTALLA DE INICIO: la burbuja, lejos del recorrido ================= -->
+    <a-entity id="intro-escena" position="500 -30 0">
+      <a-entity pompa="forma: esferica; r: 1.4" position="0 -0.7 -5.4"
+                animation="property: position; to: 0 -0.25 -5.4; dir: alternate; loop: true; dur: 5200; easing: easeInOutSine"></a-entity>
+      <a-entity bubble-field="from: 4.5; to: -4.5; count: 18; spread: 7.5; zMin: -11; zMax: -2.5; seed: 91; forma: intermedia; rMin: 0.08; rMax: 0.5"></a-entity>
+    </a-entity>
+
+    <!-- ================= PANTALLA FINAL: la misma burbuja, con fondo de luz ================= -->
+    <a-entity id="final-escena" position="1000 -30 0" visible="false">
+      <a-entity id="final-burbuja" pompa="forma: esferica; r: 1.4" position="0 -0.7 -5.4"
+                animation="property: position; to: 0 -0.25 -5.4; dir: alternate; loop: true; dur: 5200; easing: easeInOutSine"></a-entity>
+    </a-entity>
+
+    <!-- ================= ZONA DE LUZ (0 a -12): la IA y la pantalla de hoy ================= -->
+    <a-entity superficie></a-entity>
+
+    <a-entity bubble-field="from: -1.5; to: -11.5; count: 26; spread: 9; seed: 7; forma: alargada"></a-entity>
+
+    <!-- Pantalla con el prompt: la pregunta se escribe sola al acercarse -->
+    <a-entity prompt-screen="ancho: 4.4; alto: 2.9; distancia: 8" position="0 -5.8 -6.5"
+              animation="property: position; to: 0 -5.5 -6.5; dir: alternate; loop: true; dur: 6000; easing: easeInOutSine"></a-entity>
+
+    <!-- Tele de la superficie: aparece al llegar arriba; al tocarla reproduce el video -->
+    <a-entity tele-final position="0 -2.3 -9.8"></a-entity>
+
+    <a-entity laptop="texto: 0 1 1 0 1 0 0 1" position="-4.6 -8.6 -5" rotation="0 25 0"
+              animation="property: position; to: -4.6 -8.2 -5; dir: alternate; loop: true; dur: 7000; easing: easeInOutSine"></a-entity>
+    <a-entity laptop="tint: #8fe3f0" position="5 -3.6 -8" rotation="0 -22 0"
+              animation="property: position; to: 5 -3.2 -8; dir: alternate; loop: true; dur: 8000; easing: easeInOutSine"></a-entity>
+
+    <a-entity phone="n: 0" position="3.4 -6.8 -4.2"></a-entity>
+    <a-entity phone="n: 1" position="-3.6 -3.2 -5"></a-entity>
+    <a-entity phone="n: 2" position="-6.4 -6.8 -9"></a-entity>
+    <a-entity phone="n: 3" position="6.6 -9.4 -6"></a-entity>
+
+    <!-- Modelo 3D: celular rosa -->
+    <a-entity modelo="src: CelRosa.glb; size: 1.9" position="-2.4 -9.6 -4.2" rotation="0 -72 0"
+              animation="property: position; to: -2.4 -9.2 -4.2; dir: alternate; loop: true; dur: 6500; easing: easeInOutSine"></a-entity>
+
+
+    <!-- ================= ZONA CREPUSCULAR (-12 a -24): Google y YouTube ================= -->
+    <a-entity search-panel position="-3.2 -17 -7" rotation="0 16 0"></a-entity>
+    <a-entity video-thumb="n: 0" position="3 -18.5 -8" rotation="0 -20 0"></a-entity>
+    <a-entity video-thumb="n: 1" position="0.3 -21.8 -10" rotation="0 4 0"></a-entity>
+    <a-entity video-thumb="n: 2" position="-5.6 -22 -11" rotation="0 22 0"></a-entity>
+    <a-entity video-thumb="n: 3" position="6.6 -14.8 -11" rotation="0 -26 0"></a-entity>
+
+    <!-- Modelos 3D: celular viejo y Motorola -->
+    <a-entity modelo="src: CelViejo.glb; size: 1.5" position="-1.0 -14.6 -3.8" rotation="0 -72 0"
+              animation="property: position; to: -1.0 -14.2 -3.8; dir: alternate; loop: true; dur: 7000; easing: easeInOutSine"></a-entity>
+    <a-entity modelo="src: motorola.glb; size: 1.9" position="2.0 -21.0 -4.6" rotation="0 25 0"
+              animation="property: position; to: 2.0 -20.6 -4.6; dir: alternate; loop: true; dur: 7600; easing: easeInOutSine"></a-entity>
+
+    <a-entity bubble-field="from: -12.5; to: -23.5; count: 28; spread: 10; seed: 21; forma: intermedia"></a-entity>
+
+    <!-- ================= ZONA OSCURA (-24 a -36): la computadora y la Encarta ================= -->
+    <a-entity crt position="-2.8 -30 -7" rotation="0 25 0"></a-entity>
+    <a-entity crt position="4.6 -33.5 -10" rotation="0 -30 0" scale="0.8 0.8 0.8"></a-entity>
+
+    <a-entity position="3 -27.5 -5" rotation="70 0 20"><a-entity cd-disc></a-entity></a-entity>
+    <a-entity position="-5.5 -34 -8" rotation="60 0 -30"><a-entity cd-disc></a-entity></a-entity>
+    <a-entity position="1 -31.8 -4.2" rotation="75 0 10"><a-entity cd-disc></a-entity></a-entity>
+    <a-entity disquete position="-1 -26.6 -5" rotation="10 20 15"></a-entity>
+    <a-entity disquete position="5.6 -30 -6" rotation="-15 -25 30"></a-entity>
+
+    <!-- Modelos 3D: computadora retro, tres monitores y disquete -->
+    <a-entity modelo="src: old_retro-futuristic_spaceship_computer.glb; size: 3.6" position="-6.4 -28 -9" rotation="55 25 0"></a-entity>
+    <a-entity modelo="src: TresMonitoresViejos.glb; size: 3.0" position="1.8 -34.6 -6.5" rotation="0 -110 0"></a-entity>
+    <a-entity modelo="src: 3.5_high_density_floppy_disk__free_version.glb; size: 1.1" position="-4.0 -32.6 -4.5" rotation="8 25 8"
+              animation="property: rotation; to: 8 385 8; loop: true; dur: 30000; easing: linear"></a-entity>
+
+    <a-entity bubble-field="from: -24.5; to: -35.5; count: 28; spread: 10; seed: 41; forma: esferica"></a-entity>
+
+    <!-- ================= ZONA ABISAL (-36 a -48): los libros impresos ================= -->
+    <!-- Sedimento con un hueco en el centro por donde se sigue bajando -->
+    <a-entity geometry="primitive: circle; radius: 48; segments: 48"
+              material="color: #16211f; roughness: 1; side: front" position="0 -47 0" rotation="-90 0 0"></a-entity>
+
+
+    <!-- Las dos tapas de Charoná, hundidas en el sedimento -->
+    <a-entity book="cover: charonaMaestro; h: 2.8; t: 0.12; color: #3a4630; mold: 7; seed: 2"
+              position="-3.6 -46.9 -5" rotation="-84 0 22"></a-entity>
+    <a-entity book="cover: charonaOceania; h: 2.6; t: 0.12; color: #33402f; mold: 8; seed: 5"
+              position="3.6 -46.9 -5.4" rotation="-82 0 -26"></a-entity>
+
+    <a-entity bubble-field="from: -37; to: -46; count: 24; spread: 10; seed: 43; forma: esferica"></a-entity>
+    <a-entity light="type: point; color: #4f7f6a; intensity: 0.8; distance: 16" position="3 -43 -3"></a-entity>
+    <!-- Modelos 3D: diccionario y libros -->
+    <a-entity modelo="src: dictionary (1).glb; size: 2.2; suelo: true; mapa: diccionario-textura.jpg" position="0 -47.02 -8.2" rotation="0 15 0"></a-entity>
+    <a-entity modelo="src: LibroLomoMarron-compressed.glb; size: 1.4; suelo: true" position="1.9 -47.02 -2.7" rotation="0 30 0"></a-entity>
+    <a-entity modelo="src: LibroMundoV-compressed.glb; size: 1.8; suelo: true" position="-1.9 -47.02 -2.5" rotation="0 -22 0"></a-entity>
+
+    <!-- Luz sobre cada tapa para que se lean en la oscuridad -->
+    <a-entity light="type: point; color: #cfe8d8; intensity: 1.6; distance: 9" position="-3.6 -45.2 -3.4"></a-entity>
+    <a-entity light="type: point; color: #cfe8d8; intensity: 1.6; distance: 9" position="3.6 -45.2 -4"></a-entity>
+
+    <!-- ================= ZONA HADAL (-48 a -60): libros cortados y Proyecto Panamá ================= -->
+    <a-entity cut-books="count: 28; floor: -60.5; seed: 41"></a-entity>
+    <a-entity falling-pages="count: 48; top: -49; bottom: -59; seed: 17"></a-entity>
+
+    <a-entity panama-texto position="0 -54.6 -6"></a-entity>
+    <a-entity light="type: point; color: #9ff0fa; intensity: 0.8; distance: 16" position="0 -56 -3"></a-entity>
+    <a-entity bubble-field="from: -49; to: -58.5; count: 20; spread: 10; seed: 47; forma: esferica"></a-entity>
+
+    <!-- Escáner: una cortina de luz recorre los libros -->
+    <a-entity position="0 -55 -14"
+              animation="property: position; to: 0 -55 4; dir: alternate; loop: true; dur: 14000; easing: easeInOutSine">
+      <a-entity geometry="primitive: plane; width: 90; height: 50"
+                material="shader: flat; color: #7ff6ff; opacity: 0.035; transparent: true; side: double"></a-entity>
+      <a-entity light="type: point; color: #7ff6ff; intensity: 1.2; distance: 20" position="0 3 0"></a-entity>
+    </a-entity>
+
+    <!-- Suelo oscuro del fondo -->
+    <a-entity geometry="primitive: plane; width: 140; height: 140" material="color: #02080c; roughness: 1"
+              position="0 -60.6 0" rotation="-90 0 0"></a-entity>
+
+  </a-scene>
+</body>
+</html>
