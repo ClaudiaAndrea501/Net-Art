@@ -1,0 +1,98 @@
+/* EMERGER · panel CSS de CodePen (solo los datos en pantalla y los botones) */
+html, body { margin: 0; height: 100%; background: #010609; }
+
+#hud {
+  position: fixed; top: 14px; left: 16px; z-index: 20;
+  color: #e9ffff; font-family: Georgia, "Times New Roman", serif;
+  pointer-events: none; text-shadow: 0 1px 8px rgba(0, 0, 0, .7);
+}
+#hud-zona { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; opacity: .8; }
+#hud-palabra { font-size: 30px; font-style: italic; line-height: 1.1; margin: 2px 0; }
+#hud-prof { font-size: 13px; opacity: .75; font-variant-numeric: tabular-nums; }
+
+#controles {
+  position: fixed; left: 16px; bottom: 16px; z-index: 20;
+  display: flex; gap: 8px;
+}
+#controles button {
+  font: 14px Georgia, "Times New Roman", serif; color: #e9ffff;
+  background: rgba(4, 32, 46, .72); border: 1px solid rgba(159, 240, 250, .5);
+  border-radius: 999px; padding: 10px 16px; cursor: pointer;
+  -webkit-user-select: none; user-select: none; touch-action: none;
+}
+#controles button:active { background: rgba(42, 169, 189, .6); }
+
+#ayuda {
+  position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%);
+  z-index: 20; color: #e9ffff; font: 13px Georgia, "Times New Roman", serif;
+  background: rgba(4, 32, 46, .6); padding: 8px 14px; border-radius: 8px;
+  text-align: center; max-width: 86vw; pointer-events: none;
+  opacity: 0;
+}
+#ayuda.visible { animation: aparece-desaparece 17s ease forwards; }
+@keyframes aparece-desaparece {
+  0% { opacity: 0; } 6% { opacity: 1; } 92% { opacity: 1; } 100% { opacity: 0; visibility: hidden; }
+}
+
+/* Pantalla de inicio (la burbuja se ve detrás) */
+body.intro #hud, body.intro #controles, body.intro #ayuda { display: none; }
+#entrada {
+  position: fixed; inset: 0; z-index: 100; color: #e9ffff; font-family: Georgia, "Times New Roman", serif; text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(150, 235, 250, .22) 0%, rgba(150, 235, 250, 0) 46%),
+    linear-gradient(rgba(2, 20, 30, .42) 0%, rgba(2, 20, 30, 0) 28%, rgba(2, 20, 30, 0) 66%, rgba(2, 20, 30, .5) 100%);
+  transition: opacity 1s ease;
+}
+#entrada.oculta { opacity: 0; pointer-events: none; }
+#entrada-caja { height: 100%; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 7vh 20px 6vh; box-sizing: border-box; }
+#entrada-titulo { font-size: clamp(44px, 8vw, 78px); font-style: italic; letter-spacing: .02em; text-shadow: 0 2px 18px rgba(0, 30, 45, .55); }
+#entrada-sub { font-size: clamp(13px, 2vw, 16px); letter-spacing: .2em; text-transform: uppercase; opacity: .85; margin-top: 6px; text-shadow: 0 1px 10px rgba(0, 30, 45, .6); }
+#entrada-abajo { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+#entrada button {
+  min-width: 240px; font: 16px Georgia, "Times New Roman", serif; color: #e9ffff;
+  background: rgba(4, 32, 46, .55); border: 1px solid rgba(190, 245, 252, .7); border-radius: 999px;
+  padding: 13px 24px; cursor: pointer; backdrop-filter: blur(3px);
+}
+#entrada button:hover { background: rgba(42, 169, 189, .55); }
+#btn-entrar-mudo { font-size: 13px !important; opacity: .8; border-color: rgba(190, 245, 252, .35) !important; padding: 9px 20px !important; }
+#entrada-nota { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; opacity: .6; margin-top: 4px; }
+
+/* Fundido a negro entre pantallas */
+#fundido { position: fixed; inset: 0; z-index: 120; background: #010609; opacity: 0; pointer-events: none; transition: opacity .9s ease; }
+#fundido.negro { opacity: 1; }
+
+#fundido.claro { background: #eafafc; }
+body.sin-bajar #btn-bajar { visibility: hidden; }
+
+/* Botones al terminar el video */
+#fin-video {
+  position: fixed; left: 50%; bottom: 9vh; transform: translateX(-50%); z-index: 30;
+  display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; width: 92vw;
+  opacity: 0; pointer-events: none; transition: opacity .8s ease;
+}
+#fin-video.visible { opacity: 1; pointer-events: auto; }
+#fin-video button {
+  font: 16px Georgia, "Times New Roman", serif; color: #e9ffff; cursor: pointer;
+  background: rgba(4, 32, 46, .72); border: 1px solid rgba(190, 245, 252, .7); border-radius: 999px;
+  padding: 13px 24px; backdrop-filter: blur(3px);
+}
+#fin-video button:hover { background: rgba(42, 169, 189, .6); }
+
+/* Pantalla final (fondo de luz) */
+body.final #hud, body.final #controles, body.final #ayuda, body.final #fin-video { display: none; }
+#final {
+  position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; text-align: center; padding: 20px; box-sizing: border-box;
+  font-family: Georgia, "Times New Roman", serif; color: #0b4a5e;
+  background: radial-gradient(ellipse at 50% 50%, rgba(234, 250, 252, .96) 0%, rgba(223, 245, 249, .9) 100%);
+  opacity: 0; pointer-events: none; transition: opacity 1.4s ease;
+}
+#final.visible { opacity: 1; pointer-events: auto; }
+#final-titulo { font-size: clamp(48px, 9vw, 92px); font-style: italic; }
+#final-frase { font-size: clamp(16px, 2.4vw, 22px); letter-spacing: .06em; max-width: 30em; }
+#final-creditos { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; opacity: .65; line-height: 1.8; margin-top: 10px; }
+#final button {
+  margin-top: 20px; font: 16px Georgia, "Times New Roman", serif; color: #0b4a5e; cursor: pointer;
+  background: rgba(255, 255, 255, .6); border: 1px solid rgba(11, 74, 94, .5); border-radius: 999px; padding: 12px 26px;
+}
+#final button:hover { background: rgba(42, 169, 189, .2); }
